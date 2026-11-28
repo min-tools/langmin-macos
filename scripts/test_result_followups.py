@@ -85,6 +85,7 @@ source += block('func watermarkCleanedGeneratedText(') + '\n'
 source += block('final class TextRequestHandle {') + '\n'
 source += block('let langminControlBorderColor =') + '\n'
 source += block('final class NativeSeparator:') + '\n'
+source += block('class PromptTextView:') + '\n'
 # Compile these production declarations with the fixture’s minimal dependencies.
 for marker in ['enum PaletteAction {', 'struct PaletteItem {', 'enum PaletteRow {', 'struct PalettePage {']:
     source += block(marker) + '\n'

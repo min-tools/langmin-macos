@@ -1314,8 +1314,23 @@ func recognizeText(in cgImage: CGImage) throws -> String {
     return lines.joined(separator: "\n")
 }
 
+// Shared typing behavior for the main prompt and follow-up drafts.
+class PromptTextView: NSTextView {
+    // didChangeText(): End the current undo step after one second without another edit.
+    override func didChangeText() {
+        super.didChangeText()
+        NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(endTypingGroup), object: nil)
+        perform(#selector(endTypingGroup), with: nil, afterDelay: 1)
+    }
+
+    // endTypingGroup(): Keep partially composed characters in one undo step.
+    @objc private func endTypingGroup() {
+        if !hasMarkedText() { breakUndoCoalescing() }
+    }
+}
+
 // Accept typed text, documents, image OCR, and audio transcripts in one editable input view.
-final class LauncherInputView: NSTextView {
+final class LauncherInputView: PromptTextView {
     var placeholderString = "" { didSet { needsDisplay = true; onPresentationChange?() } }
     var onSubmit: (() -> Void)?
     var onFocusChange: ((Bool) -> Void)?

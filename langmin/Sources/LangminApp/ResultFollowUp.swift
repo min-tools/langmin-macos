@@ -287,7 +287,7 @@ class ResultConversationTextView: NSTextView {
 }
 
 // Return sends and Shift-Return adds a line. Leave Return to the input method during composition.
-final class ResultFollowUpInput: NSTextView {
+final class ResultFollowUpInput: PromptTextView {
     var onSubmit: (() -> Void)?
     // keyDown(event): Submit on Return unless Shift or an active input-method
     // composition requires normal text handling.
@@ -366,6 +366,8 @@ final class ResultFollowUpSendButton: NSButton {
 final class ResultFollowUpComposer: NSView, NSTextViewDelegate {
     let input = ResultFollowUpInput(frame: .zero)
     let modelButton = ResultFollowUpModelButton()
+    private let draftUndo = UndoManager()
+    private let readOnlyUndo = UndoManager()
     private let placeholder = NSTextField(labelWithString: localized("followup_placeholder", "Ask a follow-up or request changes…"))
     private let status = NSTextField(labelWithString: "")
     private let send = ResultFollowUpSendButton()
@@ -392,6 +394,7 @@ final class ResultFollowUpComposer: NSView, NSTextViewDelegate {
         scroll.hasVerticalScroller = true
         scroll.translatesAutoresizingMaskIntoConstraints = false
         input.isRichText = false
+        input.allowsUndo = true
         input.isAutomaticQuoteSubstitutionEnabled = false
         input.isAutomaticDashSubstitutionEnabled = false
         input.font = .systemFont(ofSize: 13)
@@ -503,6 +506,10 @@ final class ResultFollowUpComposer: NSView, NSTextViewDelegate {
         onChooseModel?(modelButton)
     }
 
+    // undoManager(view): While sending, keep Undo away from the main prompt
+    // and preserve the draft's history in case the request fails.
+    func undoManager(for view: NSTextView) -> UndoManager? { busy ? readOnlyUndo : draftUndo }
+
     // textDidChange(notification): Refresh the placeholder and submit state and
     // report draft changes to the owning session.
     func textDidChange(_ notification: Notification) {
@@ -515,8 +522,11 @@ final class ResultFollowUpComposer: NSView, NSTextViewDelegate {
     // saved draft, request state, model label, and error.
     func update(draft: String, busy: Bool, model: String, error: String?) {
         self.busy = busy
-        // Replace editor text only when its visible value differs from the stored draft.
-        if input.string != draft { input.string = draft }
+        // A replacement draft starts a fresh history. Status updates preserve typing history.
+        if input.string != draft {
+            draftUndo.removeAllActions()
+            input.string = draft
+        }
         input.isEditable = !busy
         placeholder.isHidden = !draft.isEmpty
         let action = busy ? localized("cancel", "Cancel") : localized("followup_send", "Send follow-up")

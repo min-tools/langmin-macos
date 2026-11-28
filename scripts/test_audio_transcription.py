@@ -96,6 +96,7 @@ let wordProcessingExtensions: Set<String> = ["doc", "docx"]
 '''
 source += block(main, 'func resetRemoteAIConsents()') + '\n'
 source += block(main, 'func droppedFileSupportsTextExtraction(') + '\n'
+source += block(main, 'class PromptTextView:') + '\n'
 source += block(main, 'final class LauncherInputView:').replace('private ', '') + '\n'
 # Render the real Settings form and navigation without opening app preferences.
 for marker in ['func tintedSymbol(', 'final class SettingsSidebarButton:', 'enum PreferencesSection:',

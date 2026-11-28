@@ -111,10 +111,16 @@ source += tooltip + '\n'
 source += block(MAIN, 'final class ResultToolbarButtonGroup:') + '\n'
 source += block(MAIN, 'final class ResultToolbarView:') + '\n'
 source += EDITOR[:EDITOR.index('extension LibraryStore {')]
+# Exercise the real follow-up field beside the launcher in the keyboard fixture.
+follow_up = app_source('ResultFollowUp.swift')
+source += block(MAIN, 'class PromptTextView:') + '\n'
+source += block(MAIN, 'final class NativeSeparator:') + '\n'
+for name in ('ResultFollowUpInput', 'ResultFollowUpModelButton', 'ResultFollowUpSendButton', 'ResultFollowUpComposer'):
+    source += block(follow_up, 'final class ' + name + ':') + '\n'
 # Exercise the launcher's real keyboard handlers without its unrelated file-drop/OCR code.
 source += "final class AudioFileImportController {}\n"
 launcher_start = MAIN.index('final class LauncherInputView:')
-source += MAIN[launcher_start:MAIN.index('    override func didChangeText()', launcher_start)] + '}\n'
+source += MAIN[launcher_start:MAIN.index('    override func viewDidMoveToWindow()', launcher_start)] + '}\n'
 
 # Compile these production declarations with the fixture’s minimal dependencies.
 for marker in ['struct ViewerConfig {', 'struct LibraryEntry:', 'struct PronunciationRef:', 'struct NarrationChunkTiming:']:
@@ -975,6 +981,84 @@ func shortcut(in window: NSWindow, redo: Bool = false, extra: NSEvent.ModifierFl
 }
 focus(launcherInput, in: shortcutMainWindow)
 replace(launcherInput, with: "Main edited")
+let composer = ResultFollowUpComposer()
+composer.frame = NSRect(x: 340, y: 0, width: 360, height: 96)
+shortcutRoot.addSubview(composer)
+focus(composer.input, in: shortcutMainWindow)
+replace(composer.input, with: "This is nice. Thanks!")
+composer.update(draft: composer.input.string, busy: false, model: "Fixture", error: nil)
+NSApp.sendEvent(shortcut(in: shortcutMainWindow))
+check(composer.input.string.isEmpty && launcherInput.string == "Main edited" && shortcutMainWindow.firstResponder === composer.input, "Cmd-Z undoes only the focused follow-up")
+NSApp.sendEvent(shortcut(in: shortcutMainWindow))
+check(launcherInput.string == "Main edited", "Exhausting follow-up Undo preserves the main prompt")
+NSApp.sendEvent(shortcut(in: shortcutMainWindow, redo: true))
+check(composer.input.string == "This is nice. Thanks!", "Cmd-Shift-Z restores the follow-up draft")
+composer.update(draft: composer.input.string, busy: true, model: "Fixture", error: nil)
+NSApp.sendEvent(shortcut(in: shortcutMainWindow))
+check(composer.input.string == "This is nice. Thanks!" && launcherInput.string == "Main edited", "Undo preserves both fields while the follow-up is sending")
+composer.update(draft: composer.input.string, busy: false, model: "Fixture", error: "Try again")
+NSApp.sendEvent(shortcut(in: shortcutMainWindow))
+check(composer.input.string.isEmpty, "A failed request preserves the draft's undo history")
+NSApp.sendEvent(shortcut(in: shortcutMainWindow, redo: true))
+// A successful submission clears the draft and starts a fresh undo history.
+composer.update(draft: "", busy: false, model: "Fixture", error: nil)
+replace(composer.input, with: "Next question")
+NSApp.sendAction(Selector(("undo:")), to: nil, from: undoItem)
+check(composer.input.string.isEmpty && composer.input.undoManager?.canUndo == false && launcherInput.string == "Main edited", "Edit > Undo reaches only the new draft")
+NSApp.sendAction(Selector(("redo:")), to: nil, from: redoItem)
+check(composer.input.string == "Next question", "Edit > Redo restores only the new draft")
+// Send individual keystrokes so AppKit can group the typing as it would in the app.
+composer.update(draft: "", busy: false, model: "Fixture", error: nil)
+func typeInFocusedPrompt(_ characters: String, keyCode: UInt16) {
+ for character in characters {
+  let key = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+   timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: shortcutMainWindow.windowNumber,
+   context: nil, characters: String(character), charactersIgnoringModifiers: String(character),
+   isARepeat: false, keyCode: keyCode)!
+  NSApp.sendEvent(key)
+ }
+}
+typeInFocusedPrompt("a", keyCode: 0)
+RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+typeInFocusedPrompt("a", keyCode: 0)
+RunLoop.main.run(until: Date().addingTimeInterval(1.2))
+typeInFocusedPrompt("ss", keyCode: 1)
+check(composer.input.string == "aass", "Both bursts reach the focused follow-up")
+NSApp.sendEvent(shortcut(in: shortcutMainWindow))
+check(composer.input.string == "aa" && launcherInput.string == "Main edited", "Undo after a pause removes only the last typing burst")
+NSApp.sendEvent(shortcut(in: shortcutMainWindow))
+check(composer.input.string.isEmpty, "Letters separated by a short hesitation undo together")
+NSApp.sendEvent(shortcut(in: shortcutMainWindow, redo: true))
+check(composer.input.string == "aa", "Redo restores the first burst on its own")
+NSApp.sendEvent(shortcut(in: shortcutMainWindow, redo: true))
+check(composer.input.string == "aass", "Redo restores the second burst")
+
+let pasteboard = NSPasteboard.withUniqueName()
+pasteboard.setString("One line\nAnother line", forType: .string)
+check(composer.input.readSelection(from: pasteboard, type: .string), "The draft accepts a multiline paste")
+pasteboard.releaseGlobally()
+NSApp.sendEvent(shortcut(in: shortcutMainWindow))
+check(composer.input.string == "aass", "One Undo removes the entire paste")
+
+// A pause while choosing a character must never leave its phonetic input in history.
+composer.update(draft: "", busy: false, model: "Fixture", error: nil)
+typeInFocusedPrompt("aa", keyCode: 0)
+RunLoop.main.run(until: Date().addingTimeInterval(1.2))
+let insertion = NSRange(location: NSNotFound, length: 0)
+composer.input.setMarkedText("ka", selectedRange: NSRange(location: 2, length: 0), replacementRange: insertion)
+RunLoop.main.run(until: Date().addingTimeInterval(1.2))
+composer.input.insertText("か", replacementRange: insertion)
+check(composer.input.string == "aaか" && !composer.input.hasMarkedText(), "Committing a character replaces the marked text")
+NSApp.sendEvent(shortcut(in: shortcutMainWindow))
+check(composer.input.string == "aa", "One Undo removes the whole composed character")
+
+// A new draft must accept its first edit even if the old typing group was still open.
+typeInFocusedPrompt("ss", keyCode: 1)
+composer.update(draft: "", busy: false, model: "Fixture", error: nil)
+typeInFocusedPrompt("aa", keyCode: 0)
+NSApp.sendEvent(shortcut(in: shortcutMainWindow))
+check(composer.input.string.isEmpty && composer.input.undoManager?.canUndo == false, "Undo in a fresh draft stops before the submitted text")
+composer.removeFromSuperview()
 focus(inlineEditor.input, in: shortcutMainWindow)
 replace(inlineEditor.input, with: "Inline edited")
 check(!launcherInput.performKeyEquivalent(with: shortcut(in: shortcutMainWindow)), "An unfocused launcher input cannot claim the editor's Undo shortcut")
@@ -1069,6 +1153,15 @@ NSApp.sendEvent(shortcut(in: shortcutMainWindow, redo: true))
 check(launcherInput.string == "Main edited", "The launcher can redo normally when it is focused")
 NSApp.sendEvent(returnKey())
 check(launcherSubmits == 1 && inlineDone == 1 && detachedDone == 2, "Cmd-Return still submits the main input when it is focused")
+// Type at the end of the main prompt and undo each burst separately.
+launcherInput.setSelectedRange(NSRange(location: (launcherInput.string as NSString).length, length: 0))
+typeInFocusedPrompt("aa", keyCode: 0)
+RunLoop.main.run(until: Date().addingTimeInterval(1.2))
+typeInFocusedPrompt("ss", keyCode: 1)
+NSApp.sendEvent(shortcut(in: shortcutMainWindow))
+check(launcherInput.string == "Main editedaa", "A pause separates typing in the main prompt")
+NSApp.sendEvent(shortcut(in: shortcutMainWindow, redo: true))
+check(launcherInput.string == "Main editedaass", "Redo restores only the last burst in the main prompt")
 detachedWindow.close()
 shortcutMainWindow.close()
 NSApp.mainMenu = nil
