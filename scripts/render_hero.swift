@@ -81,7 +81,7 @@ enum RenderHero {
         original: nil, headword: "serendipity"
     )
 
-    // The App Store set, in listing order: explain, proofread, translate, and dictionary.
+    // Launcher scenes follow the global-shortcut screenshot in the App Store listing.
     static let screenshots = [
         Screenshot(
             file: "langmin-1-explain-light.png", scene: explain, dark: false,
@@ -179,6 +179,7 @@ enum RenderHero {
         }
         // The App Store set at 2880x1800, each scene over the wallpaper with its caption.
         if let appStore {
+            ShortcutScreenshot.write(captures: scratch.appendingPathComponent("shortcuts"), to: appStore)
             for screenshot in screenshots {
                 stage(screenshot.scene, in: launcher, delegate: delegate, scratch: scratch)
                 let image = capture(window, dark: screenshot.dark)

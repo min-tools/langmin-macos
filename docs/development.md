@@ -94,7 +94,7 @@ Verify future updates against the providers' own catalogs and retirement notices
 python3 scripts/render_hero.py --no-readme
 ```
 
-Writes the Mac App Store screenshot set, four 2880x1800 scenes over a wallpaper with English headlines, to `private/app-store/screenshots`. The script compiles the app's declarations without the launch code in `main.swift`, builds the real launcher window offscreen under a throwaway home directory, and stages fictional results through the app's own session code. No model runs. Without `--no-readme` it also renders `docs/images/hero-light.png` and `hero-dark.png` as a plain window capture.
+Writes five 2880×1800 Mac App Store screenshots to `private/app-store/screenshots`. The first combines Retina captures of a sample TextEdit document and Langmin’s floating Translate result from `scripts/fixtures/shortcuts`. The other four show the real launcher with fictional results. The renderer uses a temporary home directory and runs without a model. Omit `--no-readme` to also render `docs/images/hero-light.png` and `hero-dark.png`.
 
 ## Audio transcription
 

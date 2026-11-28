@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Render the README hero images and the Mac App Store screenshots from the real launcher with
-fictional results, without launching the app or any model."""
+"""Render the README and Mac App Store images from captured windows and staged launcher results."""
 from pathlib import Path
 import argparse
 import os
@@ -36,7 +35,8 @@ with tempfile.TemporaryDirectory(prefix='langmin-hero-', dir='/private/tmp') as 
     declarations.write_text('\n'.join(lines[:launch]) + '\n')
     sources = [path for path in sorted(APP.glob('*.swift')) if path.name != 'main.swift']
     sources += sorted(SHARED.glob('*.swift'))
-    sources += [declarations, ROOT / 'scripts/hero_canvas.swift', ROOT / 'scripts/render_hero.swift']
+    sources += [declarations, ROOT / 'scripts/hero_canvas.swift', ROOT / 'scripts/shortcut_screenshot.swift',
+                ROOT / 'scripts/render_hero.swift']
 
     executable = folder / 'render-hero'
     command = [
@@ -57,5 +57,6 @@ with tempfile.TemporaryDirectory(prefix='langmin-hero-', dir='/private/tmp') as 
     if not args.no_readme:
         arguments += ['--readme', str(args.readme.resolve())]
     if not args.no_app_store:
+        shutil.copytree(ROOT / 'scripts/fixtures/shortcuts', folder / 'shortcuts')
         arguments += ['--app-store', str(args.app_store.resolve())]
     subprocess.run(arguments, check=True, timeout=600, env=environment)
