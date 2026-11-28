@@ -48,8 +48,13 @@ constants = constants.replace(block(constants, 'var defaultTranslationTargetID:'
                               'let defaultTranslationTargetID = "es"')
 source += constants
 source += MAIN[MAIN.index('let explanationModelOptions:'):MAIN.index('// Check local-model availability')]
+source += MAIN[MAIN.index('func explanationModelOptionsDisplaying('):MAIN.index('// enabledExplanationModelOptions(')]
+storage = (ROOT / 'langmin/Sources/LangminShared/LangminStorage.swift').read_text()
+for marker in ['struct ParsedExtraModel {', 'func extraModelProviderInfo(', 'func parseExtraModel(']:
+    source += block(storage, marker) + '\n'
 # Compile these production declarations with the fixture’s minimal dependencies.
-for marker in ['enum PreferenceKey {', 'struct AppPreferences {', 'func encodeTextModelList(',
+for marker in ['enum TextModelProvider {', 'func textProvider(for model:', 'enum PreferenceKey {',
+               'struct AppPreferences {', 'func encodeTextModelList(',
                'func encodeLanguageList(', 'func enabledExplanationModelOptions(',
                'func defaultEnabledExplanationModel(']:
     source += block(MAIN, marker) + '\n'
@@ -58,11 +63,6 @@ source += r'''
 var saved = AppPreferences()
 // loadAppPreferences(): Provide the preferences configured by this fixture.
 func loadAppPreferences() -> AppPreferences { saved }
-// displayedExplanationModelOptions([customName = ""], [extraModels = []]): Use
-// the fixed model list so default selection stays reproducible.
-func displayedExplanationModelOptions(customName: String = "", extraModels: [String] = []) -> [PreferenceOption] {
- explanationModelOptions
-}
 // Keep reset and setup preferences in memory.
 final class MemoryStore {
  var values: [String: Any] = [:]
@@ -280,12 +280,18 @@ let apple = appleIntelligenceModelID, deepSeek = "deepseek:deepseek-flash"
 let catalogIDs = explanationModelOptions.map(\.id)
 check(Set(catalogIDs).count == catalogIDs.count, "The built-in model catalog has no duplicate IDs")
 let currentCloudModels = [
+ "gpt-6.2-astra", "gpt-6.2-sol",
  "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna",
  "anthropic:claude-fable-5-2", "anthropic:claude-opus-5-5", "anthropic:claude-sonnet-5-5", "anthropic:claude-haiku-5-5",
- "gemini:gemini-4-carbon", "gemini:gemini-4-argon", "gemini:gemini-4-hydrogen",
+ "gemini:gemini-4-carbon", "gemini:gemini-4-neon", "gemini:gemini-4-argon", "gemini:gemini-4-hydrogen",
  "grok:grok-4.7", "deepseek:deepseek-v4-pro", "deepseek:deepseek-flash"
 ]
 check(currentCloudModels.allSatisfy(catalogIDs.contains), "The catalog contains every current frontier model")
+// An existing Advanced entry keeps its label and selection when its ID joins the catalog.
+var customNeon = AppPreferences()
+customNeon.extraModels = ["google:My Neon:gemini-4-neon"]
+customNeon.preferredTextModels = ["gemini:gemini-4-neon"]
+check(enabledExplanationModelOptions(customNeon).map(\.title) == ["My Neon *"], "A newly built-in model appears once under its saved label")
 let retiredModels = [
  "anthropic:claude-opus-4-1", "grok:grok-3-mini",
  "deepseek:deepseek-chat", "deepseek:deepseek-reasoner",
@@ -293,7 +299,7 @@ let retiredModels = [
 ]
 check(retiredModels.allSatisfy { !catalogIDs.contains($0) }, "The catalog omits retired or restricted provider models")
 check(defaultPreferredTextModelIDs == [
- "gpt-6.1-sol", "anthropic:claude-sonnet-5-5", "gemini:gemini-4-hydrogen",
+ "gpt-6.2-sol", "anthropic:claude-sonnet-5-5", "gemini:gemini-4-hydrogen",
  "grok:grok-4.7", "deepseek:deepseek-flash", apple
 ], "Fresh defaults use one current balanced model per provider")
 // Removed Gemini choices stay with their provider; supported and custom IDs stay intact.
@@ -397,7 +403,7 @@ func finishSetup(_ ids: [String], available: Bool) {
  if !ids.isEmpty { check((preferencesStore.values[PreferenceKey.modeTextModels] as? [String: String])?.isEmpty == true, "Model setup clears old per-mode assignments") }
 }
 // Check that Apple remains the default when selected alongside a cloud provider.
-for cloud in [deepSeek, "gpt-6.1-sol", "anthropic:claude-sonnet-5-5"] {
+for cloud in [deepSeek, defaultOpenAITextModelID, defaultAnthropicTextModelID] {
  finishSetup([cloud, apple], available: true)
  check(preferencesStore.values[PreferenceKey.explanationModel] as? String == apple, "Apple wins over a checked cloud provider")
  check(preferencesStore.values[PreferenceKey.launcherExplanationModel] as? String == apple, "Remembered models follow the new setup default")

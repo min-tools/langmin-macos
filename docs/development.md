@@ -71,11 +71,11 @@ Automatic Dictionary illustrations default to off. Settings → Illustrations co
 
 ## Model catalog
 
-The built-in catalog was checked on November 15, 2026. New provider defaults are GPT-6.1 Sol, Claude Sonnet 5.5, and Gemini 4 Hydrogen. Apple Intelligence remains the overall default. Grok 4.7, DeepSeek V4 Pro, DeepSeek V4.1 Flash, and GPT-Transcribe remain current.
+The built-in catalog was checked on November 27, 2026. It includes GPT-6.2 Astra, GPT-6.2 Sol, and Gemini 4 Neon. Apple Intelligence is the overall default. New setups offer GPT-6.2 Sol, Claude Sonnet 5.5, Gemini 4 Hydrogen, Grok 4.7, and DeepSeek V4.1 Flash. Existing installations keep their saved choices. DeepSeek V4 Pro is also available, and OpenAI transcription uses GPT-Transcribe.
 
 Gemini 2.5 Pro and Flash are deprecated and restricted to existing users. Saved selections, including per-mode choices and the launcher's last choice, resolve to Google's replacements: Gemini 3.8 Flash and 3.5 Flash-Lite. Supported older models remain selectable; upcoming OpenAI retirements are marked deprecated.
 
-GPT-6.1 Sol cannot turn reasoning off. Terra can. The new Claude models and Gemini 4 expose Automatic, Low, Medium, and High. Gemini 4 uses a larger output budget because thinking tokens count toward it. Custom endpoint overrides keep their existing request parameters.
+GPT-6.2 Astra and Sol, GPT-6 Astra, and GPT-6.1 Sol always reason. GPT-6.1 Terra also supports Off. The current Claude and Gemini 4 models offer Automatic, Low, Medium, and High. Gemini 4 uses a larger output budget because thinking tokens count toward it. Custom endpoint overrides keep their existing request parameters.
 
 Dictionary illustrations use GPT-Image-2.6 Flare at medium quality. Existing images retain their recorded model attribution.
 

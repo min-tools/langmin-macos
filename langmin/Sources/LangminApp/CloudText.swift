@@ -469,8 +469,8 @@ func cloudThinkingOptions(provider: TextModelProvider, model: String, preference
     // Compatible custom endpoints may implement a different request schema.
     case .openAI:
         guard resolvedOverrideURL(preferences.openAIEndpointOverride, default: openAIResponsesEndpoint) == openAIResponsesEndpoint else { return [] }
-        // Astra and Sol 6.1 always reason; Terra 6.1 also supports Off.
-        if ["gpt-6-astra", "gpt-6.1-sol"].contains(model) { return [.automatic, .low, .medium, .high] }
+        // These Astra and Sol models accept Low as their minimum effort.
+        if ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol"].contains(model) { return [.automatic, .low, .medium, .high] }
         if ["gpt-6.1-terra", "gpt-6-sol", "gpt-6-luna", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "gpt-5.5"].contains(model) {
             return [.automatic, .off, .low, .medium, .high]
         }
@@ -484,7 +484,7 @@ func cloudThinkingOptions(provider: TextModelProvider, model: String, preference
     case .gemini:
         guard resolvedOverride(preferences.geminiEndpointOverride, default: geminiAPIBaseURL)
             .trimmingCharacters(in: CharacterSet(charactersIn: "/")) == geminiAPIBaseURL else { return [] }
-        return ["gemini-4-carbon", "gemini-4-argon", "gemini-4-hydrogen"].contains(model)
+        return ["gemini-4-carbon", "gemini-4-neon", "gemini-4-argon", "gemini-4-hydrogen"].contains(model)
             ? [.automatic, .low, .medium, .high] : []
     // DeepSeek maps Medium to High, so show only its distinct levels.
     case .deepSeek:
@@ -827,8 +827,9 @@ func startGeminiTextRequest(
 
     // Gemini 4 counts reasoning in the output budget; use its synchronous cap.
     let isGemini4 = !cloudThinkingOptions(provider: .gemini, model: model, preferences: preferences).isEmpty
+    let synchronousLimit = ["gemini-4-hydrogen", "gemini-4-neon"].contains(model) ? 65_536 : 32_768
     var generationConfig: [String: Any] = [
-        "maxOutputTokens": isGemini4 ? (model == "gemini-4-hydrogen" ? 65_536 : 32_768) : 8192
+        "maxOutputTokens": isGemini4 ? synchronousLimit : 8192
     ]
     // Match the model's menu and keep Automatic follow-ups at provider defaults.
     if let effort = cloudThinkingForRequest(prompt, provider: .gemini, model: model, preferences: preferences)?.apiEffort {

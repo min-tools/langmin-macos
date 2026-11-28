@@ -2534,12 +2534,14 @@ final class TitlebarTooltipButton: NSButton {
     }
 }
 
-// Built-in text models, checked against provider catalogs on 2026-11-15.
+// Built-in text models, checked against provider catalogs on 2026-11-27.
 let explanationModelOptions: [PreferenceOption] = [
-    PreferenceOption(id: "gpt-6-astra", title: "GPT-6 Astra", note: "web research"),
-    PreferenceOption(id: "gpt-6.1-sol", title: "GPT-6.1 Sol", note: "web research"),
+    PreferenceOption(id: "gpt-6.2-astra", title: "GPT-6.2 Astra", note: "web research"),
+    PreferenceOption(id: "gpt-6.2-sol", title: "GPT-6.2 Sol", note: "web research"),
     PreferenceOption(id: "gpt-6.1-terra", title: "GPT-6.1 Terra", note: "web research"),
     PreferenceOption(id: "gpt-6-luna", title: "GPT-6 Luna", note: "web research"),
+    PreferenceOption(id: "gpt-6-astra", title: "GPT-6 Astra", note: "legacy · web research"),
+    PreferenceOption(id: "gpt-6.1-sol", title: "GPT-6.1 Sol", note: "legacy · web research"),
     PreferenceOption(id: "gpt-6-sol", title: "GPT-6 Sol", note: "legacy · web research"),
     PreferenceOption(id: "gpt-5.6-sol", title: "GPT-5.6 Sol", note: "legacy · web research"),
     PreferenceOption(id: "gpt-5.6-terra", title: "GPT-5.6 Terra", note: "legacy · web research"),
@@ -2559,6 +2561,7 @@ let explanationModelOptions: [PreferenceOption] = [
     PreferenceOption(id: "anthropic:claude-haiku-4-5", title: "Claude Haiku 4.5", note: "legacy · web research"),
     PreferenceOption(id: "anthropic:claude-fable-5", title: "Claude Fable 5", note: "legacy · web research"),
     PreferenceOption(id: "gemini:gemini-4-carbon", title: "Gemini 4 Carbon", note: "web research"),
+    PreferenceOption(id: "gemini:gemini-4-neon", title: "Gemini 4 Neon", note: "web research"),
     PreferenceOption(id: "gemini:gemini-4-argon", title: "Gemini 4 Argon", note: "web research"),
     PreferenceOption(id: "gemini:gemini-4-hydrogen", title: "Gemini 4 Hydrogen", note: "web research"),
     PreferenceOption(id: "gemini:gemini-3.1-pro-preview", title: "Gemini 3.1 Pro", note: "preview · web research"),
@@ -2573,7 +2576,7 @@ let explanationModelOptions: [PreferenceOption] = [
 ]
 
 // Keep first-run provider choices in one place so setup and reset cannot drift.
-let defaultOpenAITextModelID = "gpt-6.1-sol"
+let defaultOpenAITextModelID = "gpt-6.2-sol"
 let defaultAnthropicTextModelID = "anthropic:claude-sonnet-5-5"
 let defaultGeminiTextModelID = "gemini:gemini-4-hydrogen"
 let defaultGrokTextModelID = "grok:grok-4.7"
@@ -2650,6 +2653,12 @@ func displayedExplanationModelOptions(customName: String, extraModels: [String])
             note: "added in Advanced"
         )
         let provider = textProvider(for: parsed.id).provider
+        // Keep a saved label when a user-added cloud model joins the catalog.
+        if provider != .apple, provider != .openAICompatible,
+           let index = options.firstIndex(where: { $0.id == option.id }) {
+            options[index] = option
+            continue
+        }
         // Insert added models after the existing choices from the same provider.
         if let lastMatch = options.lastIndex(where: {
             $0.id != customModelID && textProvider(for: $0.id).provider == provider
