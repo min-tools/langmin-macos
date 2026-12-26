@@ -5,7 +5,9 @@
 "source_build_support" = "Apple Intelligence stays free, while other Pro features require purchase.";
 "source_build_purchase" = "Purchase";
 "source_build_dismiss" = "Dismiss";
-"wizard_pro_note" = "Your first 30 days include %@ Pro. Apple Intelligence stays free afterward.";
+"api_key_notice_title" = "Cloud models and custom endpoints require a trial or Langmin Pro, sold only in-app.";
+"wizard_api_key_notice_title" = "Cloud models require a trial or Langmin Pro, sold only in-app.";
+"api_key_notice_message" = "API keys connect to your provider account and don’t unlock Pro. Your provider bills you directly.";
 "wizard_ready_title" = "30 days of full access";
 "wizard_ready_body_simple" = "Langmin includes a free 30-day full-access period. No subscription starts, and you will not be charged.";
 "pro_app_trial_one_day" = "Pro trial · 1 day remaining";

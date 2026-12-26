@@ -128,8 +128,8 @@ final class SetupWizardController: NSObject, NSWindowDelegate {
 
         NSLayoutConstraint.activate([
             contentContainer.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 24),
-            contentContainer.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 32),
-            contentContainer.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -32),
+            contentContainer.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 24),
+            contentContainer.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -24),
             contentContainer.bottomAnchor.constraint(equalTo: continueButton.topAnchor, constant: -20),
 
             progressLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 32),
@@ -256,10 +256,12 @@ final class SetupWizardController: NSObject, NSWindowDelegate {
         }
         step.translatesAutoresizingMaskIntoConstraints = false
         contentContainer.addSubview(step)
+        // Give the provider notice the full width and keep the other steps at their usual inset.
+        let inset: CGFloat = stepIndex == 1 ? 0 : 8
         NSLayoutConstraint.activate([
             step.topAnchor.constraint(equalTo: contentContainer.topAnchor),
-            step.leadingAnchor.constraint(equalTo: contentContainer.leadingAnchor),
-            step.trailingAnchor.constraint(equalTo: contentContainer.trailingAnchor),
+            step.leadingAnchor.constraint(equalTo: contentContainer.leadingAnchor, constant: inset),
+            step.trailingAnchor.constraint(equalTo: contentContainer.trailingAnchor, constant: -inset),
             step.bottomAnchor.constraint(lessThanOrEqualTo: contentContainer.bottomAnchor)
         ])
         fitWindow(to: step)
@@ -324,6 +326,10 @@ final class SetupWizardController: NSObject, NSWindowDelegate {
         let hasSavedShortlist = preferencesStore.object(forKey: PreferenceKey.preferredTextModels) != nil
         let enabledProviders = Set(loadAppPreferences().preferredTextModels.map { textProvider(for: $0).provider })
 
+        let notice = APIKeyNotice(titleText: localized(
+            "wizard_api_key_notice_title",
+            "Cloud models require a trial or Langmin Pro, sold only in-app."
+        ))
         var rows: [NSView] = []
         // Build a checkbox and any credential field for each available provider.
         for provider in providers {
@@ -369,6 +375,7 @@ final class SetupWizardController: NSObject, NSWindowDelegate {
                     ? localized("wizard_apple_row", "Apple Intelligence (on your Mac, private and free)")
                     : localized("wizard_apple_row_unavailable", "Apple Intelligence (not available on your Mac)")
                 rows.append(check)
+                rows.append(notice)
             }
         }
 
@@ -379,31 +386,25 @@ final class SetupWizardController: NSObject, NSWindowDelegate {
 
         let keyNote = NSTextField(wrappingLabelWithString: localized(
             "wizard_key_note_local",
-            "Keys stay in macOS Keychain. Requests go directly to your provider. Add keys or a local model later in Settings → Models."
+            "Keys stay in macOS Keychain. Requests go directly to your provider. Add keys or a custom endpoint later in Settings → Models."
         ))
         keyNote.font = NSFont.systemFont(ofSize: 11)
         keyNote.textColor = .tertiaryLabelColor
 
-        var extra: [NSView] = [list, keyNote]
-        // Explain Pro before asking for keys. Show the paywall when a cloud request starts.
-        if !ProStore.shared.isPro {
-            let proNote = NSTextField(wrappingLabelWithString: String(format: localized(
-                "wizard_pro_note",
-                "Your first 30 days include %@ Pro. Apple Intelligence stays free afterward."
-            ), appName))
-            proNote.font = NSFont.systemFont(ofSize: 12)
-            proNote.textColor = .secondaryLabelColor
-            extra.append(proNote)
-        }
-
-        return stepStack(
+        let step = stepStack(
             title: localized("wizard_provider_title_multi", "Choose your providers"),
             body: localized(
                 "wizard_provider_body_multi",
                 "Switch models in the launcher, or open All models to enable more."
             ),
-            extra: extra
+            extra: [list, keyNote]
         )
+        notice.widthAnchor.constraint(equalTo: step.widthAnchor).isActive = true
+        notice.visibilityChanged = { [weak self, weak step] in
+            guard let step, step.superview != nil else { return }
+            self?.fitWindow(to: step)
+        }
+        return step
     }
 
     // providerToggled(sender): Enable the key field only while its provider is

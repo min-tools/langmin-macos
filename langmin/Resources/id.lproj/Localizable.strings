@@ -775,7 +775,7 @@
 "wizard_finish" = "Selesai";
 
 /* Keys stay in macOS Keychain. Requests go directly to your provider. Add keys or a local model later in Settings → Models. */
-"wizard_key_note_local" = "Kunci tersimpan di Rantai Kunci macOS. Permintaan dikirim langsung ke penyedia. Tambahkan kunci atau model lokal nanti di Pengaturan → Model.";
+"wizard_key_note_local" = "Kunci tersimpan di Rantai Kunci macOS. Permintaan dikirim langsung ke penyedia. Tambahkan kunci atau titik akhir khusus nanti di Pengaturan → Model.";
 
 /* API key (optional, add any time) */
 "wizard_key_optional" = "Kunci API (opsional, tambahkan kapan saja)";
@@ -789,8 +789,10 @@
 /* Set Up Later */
 "wizard_later" = "Atur nanti";
 
-/* Cloud providers, web research, Library folders, and cloud voices require %@ Pro. Apple Intelligence is free. Eligible subscriptions include a trial. */
-"wizard_pro_note" = "Your first 30 days include %@ Pro. Apple Intelligence stays free afterward.";
+/* API keys in setup and settings */
+"api_key_notice_title" = "Model cloud dan titik akhir khusus memerlukan uji coba aktif atau Langmin Pro, yang hanya dijual di aplikasi.";
+"wizard_api_key_notice_title" = "Model cloud memerlukan uji coba aktif atau Langmin Pro, yang hanya dijual di aplikasi.";
+"api_key_notice_message" = "Kunci API menghubungkan Langmin ke akun Anda di penyedia layanan dan tidak mengaktifkan Pro. Penyedia menagih Anda langsung.";
 
 /* Dictionary pronunciation voice */
 "wizard_pronunciation_voice" = "Suara pelafalan kamus";

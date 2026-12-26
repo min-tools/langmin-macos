@@ -202,6 +202,8 @@ enum AppStore {
         UserDefaults.standard.removeObject(forKey: ProStore.appTrialDisclosureAcceptedKey)
         UserDefaults.standard.removeObject(forKey: ProStore.testTrialClockMigrationKey)
         let store = ProStore.shared
+        let notice = APIKeyNotice()
+        try check(!notice.isHidden, "Setup explains API keys before purchase")
         // Public source and App Store builds must both start without Pro access.
         try check(store.developerOverride == nil, "Public builds have no local override")
         defer {
@@ -230,6 +232,7 @@ enum AppStore {
         try check(store.appTrialStartedAt == disclosedStart && store.isAppTrialActive,
                   "Accepting setup starts the sandbox trial once")
         try check(!SourcePurchaseFooter.shouldBeVisible, "The real footer stays hidden during the trial")
+        try check(!notice.isHidden, "Trial access keeps the API key notice visible")
 
         // Restore the fresh-install scenario for a failed signed lookup.
         store.appTrialStartedAt = nil
@@ -326,6 +329,7 @@ enum AppStore {
         let first = Task { @MainActor in await store.refreshEntitlement() }
         try await until { Product.pendingProducts != nil }
         try check(store.isPro, "Verified access applies before product loading completes")
+        try check(notice.isHidden && APIKeyNotice().isHidden, "Pro hides both open and newly created API key notices")
         try check(store.entitlementTimer != nil, "Expiry refresh is scheduled while product loading is pending")
         Transaction.fixtures = []
         await store.refreshEntitlement()
@@ -340,6 +344,7 @@ enum AppStore {
         Transaction.fixtures = [.verified(Transaction(productID: ProProductID.yearly, expirationDate: Date().addingTimeInterval(-60)))]
         await store.refreshEntitlement()
         try check(store.isPro, "An entitlement in billing grace still grants Pro")
+        try check(notice.isHidden, "The API key notice stays hidden while Pro is in billing grace")
         try check(store.statusText() == "Pro", "Billing grace does not show a past renewal date as an upcoming payment")
         try check((55...60).contains(store.entitlementTimer!.fireDate.timeIntervalSinceNow), "Grace period is rechecked without a tight retry loop")
         let timer = store.entitlementTimer!
@@ -347,6 +352,7 @@ enum AppStore {
         timer.fire()
         try await until { !store.isPro }
         try check(store.entitlementTimer == nil, "Timer detects expiry without a transaction update")
+        try check(!notice.isHidden, "The open API key notice returns when Pro expires")
 
         // Restoration grants the same access as purchase, including lifetime and Family Sharing.
         var lifetime = Transaction(productID: ProProductID.lifetime)

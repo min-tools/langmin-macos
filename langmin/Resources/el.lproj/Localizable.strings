@@ -775,7 +775,7 @@
 "wizard_finish" = "Τέλος";
 
 /* Keys stay in macOS Keychain. Requests go directly to your provider. Add keys or a local model later in Settings → Models. */
-"wizard_key_note_local" = "Τα κλειδιά μένουν στην Κλειδοθήκη του macOS. Τα αιτήματα πηγαίνουν απευθείας στον πάροχο. Προσθέστε κλειδιά ή τοπικό μοντέλο αργότερα στις Ρυθμίσεις → Μοντέλα.";
+"wizard_key_note_local" = "Τα κλειδιά μένουν στην Κλειδοθήκη του macOS. Τα αιτήματα πηγαίνουν απευθείας στον πάροχο. Προσθέστε κλειδιά ή ένα προσαρμοσμένο τελικό σημείο αργότερα στις Ρυθμίσεις → Μοντέλα.";
 
 /* API key (optional, add any time) */
 "wizard_key_optional" = "Κλειδί API (προαιρετικό, προσθέστε το όποτε θέλετε)";
@@ -789,8 +789,10 @@
 /* Set Up Later */
 "wizard_later" = "Διαμόρφωση αργότερα";
 
-/* Cloud providers, web research, Library folders, and cloud voices require %@ Pro. Apple Intelligence is free. Eligible subscriptions include a trial. */
-"wizard_pro_note" = "Your first 30 days include %@ Pro. Apple Intelligence stays free afterward.";
+/* API keys in setup and settings */
+"api_key_notice_title" = "Τα μοντέλα cloud και τα προσαρμοσμένα τελικά σημεία απαιτούν ενεργή δοκιμή ή Langmin Pro, που αγοράζεται μόνο στην εφαρμογή.";
+"wizard_api_key_notice_title" = "Τα μοντέλα cloud απαιτούν ενεργή δοκιμή ή Langmin Pro, που αγοράζεται μόνο στην εφαρμογή.";
+"api_key_notice_message" = "Τα κλειδιά API δίνουν πρόσβαση στον λογαριασμό σας στον πάροχο και δεν ξεκλειδώνουν το Pro. Ο πάροχος σας χρεώνει απευθείας.";
 
 /* Dictionary pronunciation voice */
 "wizard_pronunciation_voice" = "Φωνή προφοράς λεξικού";

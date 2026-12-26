@@ -775,7 +775,7 @@
 "wizard_finish" = "समाप्त";
 
 /* Keys stay in macOS Keychain. Requests go directly to your provider. Add keys or a local model later in Settings → Models. */
-"wizard_key_note_local" = "कुंजियाँ macOS कीचेन में रहती हैं। अनुरोध सीधे प्रदाता को जाते हैं। कुंजियाँ या स्थानीय मॉडल बाद में सेटिंग्ज़ → मॉडल में जोड़ें।";
+"wizard_key_note_local" = "कुंजियाँ macOS कीचेन में रहती हैं। अनुरोध सीधे प्रदाता को जाते हैं। कुंजियाँ या कस्टम एंडपॉइंट बाद में सेटिंग्ज़ → मॉडल में जोड़ें।";
 
 /* API key (optional, add any time) */
 "wizard_key_optional" = "API कुंजी (वैकल्पिक, कभी भी जोड़ें)";
@@ -789,8 +789,10 @@
 /* Set Up Later */
 "wizard_later" = "बाद में सेट करें";
 
-/* Cloud providers, web research, Library folders, and cloud voices require %@ Pro. Apple Intelligence is free. Eligible subscriptions include a trial. */
-"wizard_pro_note" = "Your first 30 days include %@ Pro. Apple Intelligence stays free afterward.";
+/* API keys in setup and settings */
+"api_key_notice_title" = "क्लाउड मॉडल और कस्टम एंडपॉइंट के लिए सक्रिय ट्रायल या Langmin Pro ज़रूरी है। Pro सिर्फ़ ऐप में मिलता है।";
+"wizard_api_key_notice_title" = "क्लाउड मॉडल के लिए सक्रिय ट्रायल या Langmin Pro ज़रूरी है। Pro सिर्फ़ ऐप में मिलता है।";
+"api_key_notice_message" = "API कुंजियाँ Langmin को सेवा प्रदाता के यहाँ आपके खाते से जोड़ती हैं, लेकिन Pro अनलॉक नहीं करतीं। प्रदाता आपसे सीधे शुल्क लेता है।";
 
 /* Dictionary pronunciation voice */
 "wizard_pronunciation_voice" = "शब्दकोश उच्चारण की आवाज़";

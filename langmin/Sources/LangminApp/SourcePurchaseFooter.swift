@@ -1,5 +1,21 @@
 import Cocoa
 
+// Keep the trial bar and API key notice consistent in both appearances.
+@MainActor enum ProNoticeStyle {
+    static let horizontalInset: CGFloat = 14
+    static var backgroundColor: CGColor { NSColor.systemOrange.withAlphaComponent(0.16).cgColor }
+    static var borderColor: CGColor { NSColor.systemOrange.withAlphaComponent(0.48).cgColor }
+
+    static func apply(to title: NSTextField, message: NSTextField) {
+        title.font = .systemFont(ofSize: 12, weight: .semibold)
+        title.textColor = .labelColor
+        title.alignment = .left
+        message.font = .systemFont(ofSize: 11)
+        message.textColor = .secondaryLabelColor
+        message.alignment = .left
+    }
+}
+
 // Public builds show this recoverable notice only after the independent trial has ended.
 final class SourcePurchaseFooter: NSView {
     static let visibleHeight: CGFloat = 58
@@ -34,15 +50,12 @@ final class SourcePurchaseFooter: NSView {
 
         // Keep the explanation readable while long translations can truncate.
         let title = NSTextField(labelWithString: localized("source_build_title", "Trial ended"))
-        title.font = .systemFont(ofSize: 12, weight: .semibold)
-        title.textColor = .labelColor
         title.lineBreakMode = .byTruncatingTail
         let message = NSTextField(labelWithString: localized(
             "source_build_support",
             "Apple Intelligence stays free, while other Pro features require purchase."
         ))
-        message.font = .systemFont(ofSize: 11)
-        message.textColor = .secondaryLabelColor
+        ProNoticeStyle.apply(to: title, message: message)
         message.lineBreakMode = .byTruncatingTail
         let text = NSStackView(views: [title, message])
         text.orientation = .vertical
@@ -81,10 +94,10 @@ final class SourcePurchaseFooter: NSView {
         heightConstraint = heightAnchor.constraint(equalToConstant: Self.visibleHeight)
         NSLayoutConstraint.activate([
             heightConstraint,
-            text.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
-            text.trailingAnchor.constraint(equalTo: actions.leadingAnchor, constant: -14),
+            text.leadingAnchor.constraint(equalTo: leadingAnchor, constant: ProNoticeStyle.horizontalInset),
+            text.trailingAnchor.constraint(equalTo: actions.leadingAnchor, constant: -ProNoticeStyle.horizontalInset),
             text.centerYAnchor.constraint(equalTo: centerYAnchor),
-            actions.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14),
+            actions.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -ProNoticeStyle.horizontalInset),
             actions.centerYAnchor.constraint(equalTo: centerYAnchor),
             topBorder.leadingAnchor.constraint(equalTo: leadingAnchor),
             topBorder.trailingAnchor.constraint(equalTo: trailingAnchor),
@@ -124,8 +137,8 @@ final class SourcePurchaseFooter: NSView {
     // updateColors(): Match the restrained amber purchase banner used by the other apps.
     private func updateColors() {
         effectiveAppearance.performAsCurrentDrawingAppearance {
-            layer?.backgroundColor = NSColor.systemOrange.withAlphaComponent(0.16).cgColor
-            topBorder.layer?.backgroundColor = NSColor.systemOrange.withAlphaComponent(0.48).cgColor
+            layer?.backgroundColor = ProNoticeStyle.backgroundColor
+            topBorder.layer?.backgroundColor = ProNoticeStyle.borderColor
         }
     }
 

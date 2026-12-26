@@ -775,7 +775,7 @@
 "wizard_finish" = "Fullfør";
 
 /* Keys stay in macOS Keychain. Requests go directly to your provider. Add keys or a local model later in Settings → Models. */
-"wizard_key_note_local" = "Nøkler lagres i macOS-nøkkelringen. Forespørsler går direkte til leverandøren. Legg til nøkler eller en lokal modell senere i Innstillinger → Modeller.";
+"wizard_key_note_local" = "Nøkler lagres i macOS-nøkkelringen. Forespørsler går direkte til leverandøren. Legg til nøkler eller et eget endepunkt senere i Innstillinger → Modeller.";
 
 /* API key (optional, add any time) */
 "wizard_key_optional" = "API-nøkkel (valgfri, legg til når som helst)";
@@ -789,8 +789,10 @@
 /* Set Up Later */
 "wizard_later" = "Sett opp senere";
 
-/* Cloud providers, web research, Library folders, and cloud voices require %@ Pro. Apple Intelligence is free. Eligible subscriptions include a trial. */
-"wizard_pro_note" = "Your first 30 days include %@ Pro. Apple Intelligence stays free afterward.";
+/* API keys in setup and settings */
+"api_key_notice_title" = "Skymodeller og egne endepunkter krever en aktiv prøveperiode eller Langmin Pro, som bare kan kjøpes i appen.";
+"wizard_api_key_notice_title" = "Skymodeller krever en aktiv prøveperiode eller Langmin Pro, som bare kan kjøpes i appen.";
+"api_key_notice_message" = "API-nøkler kobler til kontoen din hos leverandøren og låser ikke opp Pro. Leverandøren fakturerer deg direkte.";
 
 /* Dictionary pronunciation voice */
 "wizard_pronunciation_voice" = "Uttalestemme for ordboken";

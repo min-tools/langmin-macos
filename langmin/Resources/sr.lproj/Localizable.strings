@@ -775,7 +775,7 @@
 "wizard_finish" = "Заврши";
 
 /* Keys stay in macOS Keychain. Requests go directly to your provider. Add keys or a local model later in Settings → Models. */
-"wizard_key_note_local" = "Кључеви остају у macOS привеску за кључеве. Захтеви иду директно провајдеру. Кључеве или локални модел додајте касније у Подешавања → Модели.";
+"wizard_key_note_local" = "Кључеви остају у macOS привеску за кључеве. Захтеви иду директно провајдеру. Кључеве или прилагођену крајњу тачку додајте касније у Подешавања → Модели.";
 
 /* API key (optional, add any time) */
 "wizard_key_optional" = "API кључ (опционо, додајте било када)";
@@ -789,8 +789,10 @@
 /* Set Up Later */
 "wizard_later" = "Подеси касније";
 
-/* Cloud providers, web research, Library folders, and cloud voices require %@ Pro. Apple Intelligence is free. Eligible subscriptions include a trial. */
-"wizard_pro_note" = "Your first 30 days include %@ Pro. Apple Intelligence stays free afterward.";
+/* API keys in setup and settings */
+"api_key_notice_title" = "За моделе у облаку и прилагођене крајње тачке потребан је пробни период или Langmin Pro, који се купује само у апликацији.";
+"wizard_api_key_notice_title" = "За моделе у облаку потребан је пробни период или Langmin Pro, који се купује само у апликацији.";
+"api_key_notice_message" = "API кључеви повезују Langmin с вашим налогом код провајдера и не откључавају Pro. Услугу вам директно наплаћује провајдер.";
 
 /* Dictionary pronunciation voice */
 "wizard_pronunciation_voice" = "Глас за изговор у речнику";

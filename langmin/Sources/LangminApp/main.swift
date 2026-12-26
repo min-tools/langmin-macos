@@ -14273,6 +14273,79 @@ enum PreferencesSection: String, CaseIterable {
     }
 }
 
+// Explain provider billing and Pro access wherever users enter API keys.
+final class APIKeyNotice: NSView {
+    var visibilityChanged: (() -> Void)?
+
+    init(titleText: String = localized(
+        "api_key_notice_title",
+        "Cloud models and custom endpoints require a trial or Langmin Pro, sold only in-app."
+    )) {
+        super.init(frame: .zero)
+        let title = NSTextField(wrappingLabelWithString: titleText)
+        let message = NSTextField(wrappingLabelWithString: localized(
+            "api_key_notice_message",
+            "API keys connect to your provider account and don’t unlock Pro. Your provider bills you directly."
+        ))
+        ProNoticeStyle.apply(to: title, message: message)
+        for label in [title, message] {
+            label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+            label.setContentCompressionResistancePriority(.required, for: .vertical)
+            label.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(label)
+            label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: ProNoticeStyle.horizontalInset).isActive = true
+            label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -ProNoticeStyle.horizontalInset).isActive = true
+        }
+        NSLayoutConstraint.activate([
+            title.topAnchor.constraint(equalTo: topAnchor, constant: 4),
+            message.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 2),
+            message.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4)
+        ])
+        wantsLayer = true
+        layer?.cornerRadius = 6
+        updateAppearance()
+
+        isHidden = ProStore.shared.isPro
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(refreshVisibility(_:)), name: ProStore.entitlementDidChange, object: nil
+        )
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        updateAppearance()
+    }
+
+    override func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        updateAppearance()
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        updateAppearance()
+    }
+
+    private func updateAppearance() {
+        // Keep the outline one physical pixel wide when moving between displays.
+        layer?.borderWidth = 1 / (window?.backingScaleFactor ?? 2)
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            layer?.backgroundColor = ProNoticeStyle.backgroundColor
+            layer?.borderColor = ProNoticeStyle.borderColor.copy(alpha: 0.32)
+        }
+    }
+
+    // Keep the explanation visible during the trial and restore it when Pro ends.
+    @objc private func refreshVisibility(_ notification: Notification) {
+        let hide = ProStore.shared.isPro
+        guard isHidden != hide else { return }
+        isHidden = hide
+        visibilityChanged?()
+    }
+}
+
 // Size and arrange the Settings sidebar, form, and footer.
 enum SettingsLayout {
     // Fit the longest translated name with the same icon and text padding on every row.
@@ -14284,7 +14357,7 @@ enum SettingsLayout {
 
     // Leave room for the Models, Shortcuts, and Advanced forms.
     static var contentSize: NSSize {
-        NSSize(width: rowWidth + 24 + 1 + 580, height: 530)
+        NSSize(width: rowWidth + 24 + 1 + 580, height: 568)
     }
 
     // install(sidebar, page, heading, surface): Keep navigation beside the form
@@ -14907,7 +14980,7 @@ final class PreferencesController: NSObject, NSTextFieldDelegate {
     func addSettingsTab(_ section: PreferencesSection, rows: [(String, NSView)]) {
         let item = NSTabViewItem(identifier: section.rawValue)
         item.label = section.title
-        item.view = settingsSectionView(rows: rows)
+        item.view = settingsSectionView(rows: rows, notice: section == .models ? APIKeyNotice() : nil)
         tabView.addTabViewItem(item)
     }
 
@@ -14926,9 +14999,8 @@ final class PreferencesController: NSObject, NSTextFieldDelegate {
         return row
     }
 
-    // settingsSectionView(rows): Build one Settings form, aligning labels for
-    // each control type and attaching registered separators.
-    func settingsSectionView(rows: [(String, NSView)]) -> NSView {
+    // Place an optional full-width notice below the form.
+    func settingsSectionView(rows: [(String, NSView)], notice: NSView? = nil) -> NSView {
         let view = NSView()
         let labels = rows.map { label($0.0) }
         let labelViews = rows.indices.map { index -> NSView in
@@ -14968,10 +15040,23 @@ final class PreferencesController: NSObject, NSTextFieldDelegate {
         grid.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(grid)
 
+        // Longer translations can use the space above the form without clipping the notice.
+        let top = grid.topAnchor.constraint(equalTo: view.topAnchor, constant: 28)
+        if notice != nil { top.priority = .defaultLow }
         NSLayoutConstraint.activate([
-            grid.topAnchor.constraint(equalTo: view.topAnchor, constant: 28),
+            top,
             grid.leadingAnchor.constraint(equalTo: view.leadingAnchor)
         ])
+        if let notice {
+            notice.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(notice)
+            NSLayoutConstraint.activate([
+                notice.topAnchor.constraint(greaterThanOrEqualTo: grid.bottomAnchor, constant: 8),
+                notice.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                notice.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                notice.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -12)
+            ])
+        }
 
         // Attach full-width separators outside the form grid's control column.
         for (_, control) in rows {

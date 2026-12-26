@@ -13,6 +13,10 @@ source = source.replace(', privacy: .public', '')
 # Keep first-launch preferences isolated from the workstation and previous test runs.
 source = source.replace('UserDefaults.standard', 'TrialPreferences.shared')
 source = source.replace('private(set)', '')
+# Check the shared setup and Settings notice against the same in-memory purchases.
+main = app_path('main.swift').read_text()
+start = main.index('final class APIKeyNotice:')
+source += '\n' + main[start:main.index('\n}', start) + 2]
 fixture = (ROOT / 'scripts/test_pro_store.swift').read_text().replace('UserDefaults.standard', 'TrialPreferences.shared')
 with tempfile.TemporaryDirectory(prefix='langmin-pro-store-', dir='/private/tmp') as directory:
     folder = Path(directory)

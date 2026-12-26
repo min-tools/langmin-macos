@@ -775,7 +775,7 @@
 "wizard_finish" = "Bitir";
 
 /* Keys stay in macOS Keychain. Requests go directly to your provider. Add keys or a local model later in Settings → Models. */
-"wizard_key_note_local" = "Anahtarlar macOS Anahtar Zinciri'nde saklanır. İstekler doğrudan sağlayıcıya gider. Anahtarları veya yerel modeli daha sonra Ayarlar → Modeller bölümünde ekleyebilirsiniz.";
+"wizard_key_note_local" = "Anahtarlar macOS Anahtar Zinciri'nde saklanır. İstekler doğrudan sağlayıcıya gider. Anahtarları veya özel bir uç noktayı daha sonra Ayarlar → Modeller bölümünde ekleyebilirsiniz.";
 
 /* API key (optional, add any time) */
 "wizard_key_optional" = "API anahtarı (isteğe bağlı, istediğiniz zaman ekleyin)";
@@ -789,8 +789,10 @@
 /* Set Up Later */
 "wizard_later" = "Daha sonra kur";
 
-/* Cloud providers, web research, Library folders, and cloud voices require %@ Pro. Apple Intelligence is free. Eligible subscriptions include a trial. */
-"wizard_pro_note" = "Your first 30 days include %@ Pro. Apple Intelligence stays free afterward.";
+/* API keys in setup and settings */
+"api_key_notice_title" = "Bulut modelleri ve özel uç noktalar için etkin deneme süresi veya yalnızca uygulamada satılan Langmin Pro gerekir.";
+"wizard_api_key_notice_title" = "Bulut modelleri için etkin deneme süresi veya yalnızca uygulamada satılan Langmin Pro gerekir.";
+"api_key_notice_message" = "API anahtarları sağlayıcıdaki hesabınıza bağlanır ve Pro’yu etkinleştirmez. Sağlayıcı faturayı doğrudan size keser.";
 
 /* Dictionary pronunciation voice */
 "wizard_pronunciation_voice" = "Sözlük telaffuz sesi";

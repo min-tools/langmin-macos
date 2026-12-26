@@ -775,7 +775,7 @@
 "wizard_finish" = "Готово";
 
 /* Keys stay in macOS Keychain. Requests go directly to your provider. Add keys or a local model later in Settings → Models. */
-"wizard_key_note_local" = "Ключі зберігаються у В'язці ключів macOS. Запити йдуть безпосередньо постачальнику. Ключі або локальну модель можна додати пізніше в Параметри → Моделі.";
+"wizard_key_note_local" = "Ключі зберігаються у В'язці ключів macOS. Запити йдуть безпосередньо постачальнику. Ключі або власну кінцеву точку можна додати пізніше в Параметри → Моделі.";
 
 /* API key (optional, add any time) */
 "wizard_key_optional" = "Ключ API (необов'язково, можна додати будь-коли)";
@@ -789,8 +789,10 @@
 /* Set Up Later */
 "wizard_later" = "Налаштувати пізніше";
 
-/* Cloud providers, web research, Library folders, and cloud voices require %@ Pro. Apple Intelligence is free. Eligible subscriptions include a trial. */
-"wizard_pro_note" = "Your first 30 days include %@ Pro. Apple Intelligence stays free afterward.";
+/* API keys in setup and settings */
+"api_key_notice_title" = "Хмарні моделі й власні кінцеві точки доступні в пробний період або з Langmin Pro. Придбати Pro можна лише в програмі.";
+"wizard_api_key_notice_title" = "Хмарні моделі доступні в пробний період або з Langmin Pro. Придбати Pro можна лише в програмі.";
+"api_key_notice_message" = "Ключі API дають доступ до вашого облікового запису в постачальника і не активують Pro. Ви платите безпосередньо постачальнику.";
 
 /* Dictionary pronunciation voice */
 "wizard_pronunciation_voice" = "Голос вимови у словнику";

@@ -775,7 +775,7 @@
 "wizard_finish" = "완료";
 
 /* Keys stay in macOS Keychain. Requests go directly to your provider. Add keys or a local model later in Settings → Models. */
-"wizard_key_note_local" = "키는 macOS 키체인에 저장되며 요청은 제공업체로 직접 전송됩니다. 키나 로컬 모델은 나중에 설정 → 모델에서 추가할 수 있습니다.";
+"wizard_key_note_local" = "키는 macOS 키체인에 저장되며 요청은 제공업체로 직접 전송됩니다. 키나 사용자 설정 엔드포인트는 나중에 설정 → 모델에서 추가할 수 있습니다.";
 
 /* API key (optional, add any time) */
 "wizard_key_optional" = "API 키(선택 사항, 언제든 추가 가능)";
@@ -789,8 +789,10 @@
 /* Set Up Later */
 "wizard_later" = "나중에 설정";
 
-/* Cloud providers, web research, Library folders, and cloud voices require %@ Pro. Apple Intelligence is free. Eligible subscriptions include a trial. */
-"wizard_pro_note" = "Your first 30 days include %@ Pro. Apple Intelligence stays free afterward.";
+/* API keys in setup and settings */
+"api_key_notice_title" = "클라우드 모델과 사용자 설정 엔드포인트는 체험 기간 중이거나 Langmin Pro를 이용할 때만 쓸 수 있습니다. Pro는 앱 내에서만 구입할 수 있습니다.";
+"wizard_api_key_notice_title" = "클라우드 모델은 체험 기간 중이거나 Langmin Pro를 이용할 때만 쓸 수 있습니다. Pro는 앱 내에서만 구입할 수 있습니다.";
+"api_key_notice_message" = "API 키는 Langmin을 서비스 제공업체 계정에 연결하며 Pro를 활성화하지 않습니다. 요금은 제공업체가 직접 청구합니다.";
 
 /* Dictionary pronunciation voice */
 "wizard_pronunciation_voice" = "사전 발음 음성";

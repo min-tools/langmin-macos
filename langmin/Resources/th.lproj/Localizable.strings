@@ -775,7 +775,7 @@
 "wizard_finish" = "เสร็จสิ้น";
 
 /* Keys stay in macOS Keychain. Requests go directly to your provider. Add keys or a local model later in Settings → Models. */
-"wizard_key_note_local" = "คีย์เก็บอยู่ในพวงกุญแจ macOS และส่งคำขอตรงไปยังผู้ให้บริการ เพิ่มคีย์หรือโมเดลในเครื่องภายหลังได้ที่การตั้งค่า → โมเดล";
+"wizard_key_note_local" = "คีย์เก็บอยู่ในพวงกุญแจ macOS และส่งคำขอตรงไปยังผู้ให้บริการ เพิ่มคีย์หรือปลายทางที่กำหนดเองภายหลังได้ที่การตั้งค่า → โมเดล";
 
 /* API key (optional, add any time) */
 "wizard_key_optional" = "คีย์ API (ไม่บังคับ เพิ่มได้ทุกเมื่อ)";
@@ -789,8 +789,10 @@
 /* Set Up Later */
 "wizard_later" = "ตั้งค่าทีหลัง";
 
-/* Cloud providers, web research, Library folders, and cloud voices require %@ Pro. Apple Intelligence is free. Eligible subscriptions include a trial. */
-"wizard_pro_note" = "Your first 30 days include %@ Pro. Apple Intelligence stays free afterward.";
+/* API keys in setup and settings */
+"api_key_notice_title" = "โมเดลคลาวด์และปลายทางที่กำหนดเองต้องใช้ Langmin Pro หรืออยู่ในช่วงทดลองใช้ โดยซื้อ Pro ได้ในแอปเท่านั้น";
+"wizard_api_key_notice_title" = "โมเดลคลาวด์ต้องใช้ Langmin Pro หรืออยู่ในช่วงทดลองใช้ โดยซื้อ Pro ได้ในแอปเท่านั้น";
+"api_key_notice_message" = "คีย์ API ใช้เชื่อมต่อกับบัญชีของคุณที่เปิดไว้กับผู้ให้บริการและไม่ปลดล็อก Pro ผู้ให้บริการเรียกเก็บเงินจากคุณโดยตรง";
 
 /* Dictionary pronunciation voice */
 "wizard_pronunciation_voice" = "เสียงออกเสียงของพจนานุกรม";
