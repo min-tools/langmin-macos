@@ -2549,12 +2549,13 @@ final class TitlebarTooltipButton: NSButton {
     }
 }
 
-// Built-in text models, checked against provider catalogs on 2026-11-27.
+// Built-in text models, checked against provider catalogs on 2026-12-25.
 let explanationModelOptions: [PreferenceOption] = [
-    PreferenceOption(id: "gpt-6.2-astra", title: "GPT-6.2 Astra", note: "web research"),
+    PreferenceOption(id: "gpt-6.3-astra", title: "GPT-6.3 Astra", note: "web research"),
     PreferenceOption(id: "gpt-6.2-sol", title: "GPT-6.2 Sol", note: "web research"),
     PreferenceOption(id: "gpt-6.1-terra", title: "GPT-6.1 Terra", note: "web research"),
     PreferenceOption(id: "gpt-6-luna", title: "GPT-6 Luna", note: "web research"),
+    PreferenceOption(id: "gpt-6.2-astra", title: "GPT-6.2 Astra", note: "legacy · web research"),
     PreferenceOption(id: "gpt-6-astra", title: "GPT-6 Astra", note: "legacy · web research"),
     PreferenceOption(id: "gpt-6.1-sol", title: "GPT-6.1 Sol", note: "legacy · web research"),
     PreferenceOption(id: "gpt-6-sol", title: "GPT-6 Sol", note: "legacy · web research"),
@@ -2568,16 +2569,18 @@ let explanationModelOptions: [PreferenceOption] = [
     PreferenceOption(id: "gpt-4.1", title: "GPT-4.1", note: "deprecated · web research"),
     PreferenceOption(id: "gpt-4.1-mini", title: "GPT-4.1 Mini", note: "deprecated · web research"),
     PreferenceOption(id: "anthropic:claude-fable-5-2", title: "Claude Fable 5.2", note: "web research"),
-    PreferenceOption(id: "anthropic:claude-opus-5-5", title: "Claude Opus 5.5", note: "web research"),
-    PreferenceOption(id: "anthropic:claude-sonnet-5-5", title: "Claude Sonnet 5.5", note: "web research"),
+    PreferenceOption(id: "anthropic:claude-opus-5-6", title: "Claude Opus 5.6", note: "web research"),
+    PreferenceOption(id: "anthropic:claude-sonnet-5-6", title: "Claude Sonnet 5.6", note: "web research"),
     PreferenceOption(id: "anthropic:claude-haiku-5-5", title: "Claude Haiku 5.5", note: "web research"),
+    PreferenceOption(id: "anthropic:claude-opus-5-5", title: "Claude Opus 5.5", note: "legacy · web research"),
+    PreferenceOption(id: "anthropic:claude-sonnet-5-5", title: "Claude Sonnet 5.5", note: "legacy · web research"),
     PreferenceOption(id: "anthropic:claude-fable-5-1", title: "Claude Fable 5.1", note: "legacy · web research"),
     PreferenceOption(id: "anthropic:claude-sonnet-5", title: "Claude Sonnet 5", note: "legacy · web research"),
     PreferenceOption(id: "anthropic:claude-haiku-4-5", title: "Claude Haiku 4.5", note: "legacy · web research"),
     PreferenceOption(id: "anthropic:claude-fable-5", title: "Claude Fable 5", note: "legacy · web research"),
     PreferenceOption(id: "gemini:gemini-4-carbon", title: "Gemini 4 Carbon", note: "web research"),
     PreferenceOption(id: "gemini:gemini-4-neon", title: "Gemini 4 Neon", note: "web research"),
-    PreferenceOption(id: "gemini:gemini-4-argon", title: "Gemini 4 Argon", note: "web research"),
+    PreferenceOption(id: "gemini:gemini-helium", title: "Gemini Helium", note: "web research"),
     PreferenceOption(id: "gemini:gemini-4-hydrogen", title: "Gemini 4 Hydrogen", note: "web research"),
     PreferenceOption(id: "gemini:gemini-3.1-pro-preview", title: "Gemini 3.1 Pro", note: "preview · web research"),
     PreferenceOption(id: "gemini:gemini-3.8-flash", title: "Gemini 3.8 Flash", note: "web research"),
@@ -2592,8 +2595,8 @@ let explanationModelOptions: [PreferenceOption] = [
 
 // Keep first-run provider choices in one place so setup and reset cannot drift.
 let defaultOpenAITextModelID = "gpt-6.2-sol"
-let defaultAnthropicTextModelID = "anthropic:claude-sonnet-5-5"
-let defaultGeminiTextModelID = "gemini:gemini-4-hydrogen"
+let defaultAnthropicTextModelID = "anthropic:claude-sonnet-5-6"
+let defaultGeminiTextModelID = "gemini:gemini-helium"
 let defaultGrokTextModelID = "grok:grok-4.7"
 let defaultDeepSeekTextModelID = "deepseek:deepseek-flash"
 
@@ -2611,7 +2614,8 @@ let defaultPreferredTextModelIDs = [
 // to Google's supported replacements without changing providers or custom IDs.
 func replacementTextModelID(_ model: String) -> String {
     switch model {
-    // These aliases will route to different models after December 1, 2026.
+    // Match the models Google now serves for these IDs.
+    case "gemini:gemini-4-argon": return "gemini:gemini-4-carbon"
     case "gemini:gemini-2.5-pro": return "gemini:gemini-3.8-flash"
     case "gemini:gemini-2.5-flash": return "gemini:gemini-3.5-flash-lite"
     // Preserve supported models, custom endpoints and user-added IDs.

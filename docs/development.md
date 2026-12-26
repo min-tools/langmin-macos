@@ -71,11 +71,11 @@ Automatic Dictionary illustrations default to off. Settings → Illustrations co
 
 ## Model catalog
 
-The built-in catalog was checked on November 27, 2026. It includes GPT-6.2 Astra, GPT-6.2 Sol, and Gemini 4 Neon. Apple Intelligence is the overall default. New setups offer GPT-6.2 Sol, Claude Sonnet 5.5, Gemini 4 Hydrogen, Grok 4.7, and DeepSeek V4.1 Flash. Existing installations keep their saved choices. DeepSeek V4 Pro is also available, and OpenAI transcription uses GPT-Transcribe.
+The built-in catalog was checked on December 25, 2026. It includes GPT-6.3 Astra, Claude Opus 5.6, Claude Sonnet 5.6, and Gemini Helium. Apple Intelligence is the overall default. New setups offer GPT-6.2 Sol, Claude Sonnet 5.6, Gemini Helium, Grok 4.7, and DeepSeek V4.1 Flash. DeepSeek V4 Pro is also available, and OpenAI transcription uses GPT-Transcribe.
 
-Gemini 2.5 Pro and Flash are deprecated and restricted to existing users. Saved selections, including per-mode choices and the launcher's last choice, resolve to Google's replacements: Gemini 3.8 Flash and 3.5 Flash-Lite. Supported older models remain selectable; upcoming OpenAI retirements are marked deprecated.
+Existing installations keep supported choices. Saved Gemini 4 Argon selections now use Gemini 4 Carbon, including per-mode choices and the launcher's last choice. Gemini 2.5 Pro and Flash still resolve to Gemini 3.8 Flash and Gemini 3.5 Flash-Lite respectively.
 
-GPT-6.2 Astra and Sol, GPT-6 Astra, and GPT-6.1 Sol always reason. GPT-6.1 Terra also supports Off. The current Claude and Gemini 4 models offer Automatic, Low, Medium, and High. Gemini 4 uses a larger output budget because thinking tokens count toward it. Custom endpoint overrides keep their existing request parameters.
+GPT-6.3 Astra, GPT-6.2 Astra and Sol, GPT-6 Astra, and GPT-6.1 Sol always reason. GPT-6.1 Terra also supports Off. The current Claude and Gemini 4 models offer Automatic, Low, Medium, and High. Gemini 4 uses a larger output budget because thinking tokens count toward it. Custom endpoint overrides keep their existing request parameters.
 
 Dictionary illustrations use GPT-Image-2.6 Flare at medium quality. Existing images retain their recorded model attribution.
 

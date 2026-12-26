@@ -470,7 +470,7 @@ func cloudThinkingOptions(provider: TextModelProvider, model: String, preference
     case .openAI:
         guard resolvedOverrideURL(preferences.openAIEndpointOverride, default: openAIResponsesEndpoint) == openAIResponsesEndpoint else { return [] }
         // These Astra and Sol models accept Low as their minimum effort.
-        if ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol"].contains(model) { return [.automatic, .low, .medium, .high] }
+        if ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol"].contains(model) { return [.automatic, .low, .medium, .high] }
         if ["gpt-6.1-terra", "gpt-6-sol", "gpt-6-luna", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "gpt-5.5"].contains(model) {
             return [.automatic, .off, .low, .medium, .high]
         }
@@ -478,13 +478,14 @@ func cloudThinkingOptions(provider: TextModelProvider, model: String, preference
     // Current Claude models support effort; older Haiku keeps its defaults.
     case .anthropic:
         guard resolvedOverrideURL(preferences.anthropicEndpointOverride, default: anthropicMessagesEndpoint) == anthropicMessagesEndpoint else { return [] }
-        return ["claude-fable-5-2", "claude-fable-5-1", "claude-fable-5", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-sonnet-5"].contains(model)
+        return ["claude-fable-5-2", "claude-fable-5-1", "claude-fable-5", "claude-opus-5-6", "claude-sonnet-5-6",
+                "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-sonnet-5"].contains(model)
             ? [.automatic, .low, .medium, .high] : []
     // Gemini 4 always reasons. Custom endpoints keep their own request schema.
     case .gemini:
         guard resolvedOverride(preferences.geminiEndpointOverride, default: geminiAPIBaseURL)
             .trimmingCharacters(in: CharacterSet(charactersIn: "/")) == geminiAPIBaseURL else { return [] }
-        return ["gemini-4-carbon", "gemini-4-neon", "gemini-4-argon", "gemini-4-hydrogen"].contains(model)
+        return ["gemini-4-carbon", "gemini-4-neon", "gemini-helium", "gemini-4-hydrogen"].contains(model)
             ? [.automatic, .low, .medium, .high] : []
     // DeepSeek maps Medium to High, so show only its distinct levels.
     case .deepSeek:
@@ -825,11 +826,11 @@ func startGeminiTextRequest(
     request.setValue(apiKey, forHTTPHeaderField: "x-goog-api-key")
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
-    // Gemini 4 counts reasoning in the output budget; use its synchronous cap.
-    let isGemini4 = !cloudThinkingOptions(provider: .gemini, model: model, preferences: preferences).isEmpty
-    let synchronousLimit = ["gemini-4-hydrogen", "gemini-4-neon"].contains(model) ? 65_536 : 32_768
+    // Direct non-streaming generateContent calls to Carbon reject limits above 32,768.
+    let supportsThinking = !cloudThinkingOptions(provider: .gemini, model: model, preferences: preferences).isEmpty
+    let synchronousLimit = model == "gemini-4-carbon" ? 32_768 : 65_536
     var generationConfig: [String: Any] = [
-        "maxOutputTokens": isGemini4 ? synchronousLimit : 8192
+        "maxOutputTokens": supportsThinking ? synchronousLimit : 8192
     ]
     // Match the model's menu and keep Automatic follow-ups at provider defaults.
     if let effort = cloudThinkingForRequest(prompt, provider: .gemini, model: model, preferences: preferences)?.apiEffort {

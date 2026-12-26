@@ -280,10 +280,11 @@ let apple = appleIntelligenceModelID, deepSeek = "deepseek:deepseek-flash"
 let catalogIDs = explanationModelOptions.map(\.id)
 check(Set(catalogIDs).count == catalogIDs.count, "The built-in model catalog has no duplicate IDs")
 let currentCloudModels = [
- "gpt-6.2-astra", "gpt-6.2-sol",
+ "gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol",
  "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-luna",
+ "anthropic:claude-opus-5-6", "anthropic:claude-sonnet-5-6",
  "anthropic:claude-fable-5-2", "anthropic:claude-opus-5-5", "anthropic:claude-sonnet-5-5", "anthropic:claude-haiku-5-5",
- "gemini:gemini-4-carbon", "gemini:gemini-4-neon", "gemini:gemini-4-argon", "gemini:gemini-4-hydrogen",
+ "gemini:gemini-4-carbon", "gemini:gemini-4-neon", "gemini:gemini-helium", "gemini:gemini-4-hydrogen",
  "grok:grok-4.7", "deepseek:deepseek-v4-pro", "deepseek:deepseek-flash"
 ]
 check(currentCloudModels.allSatisfy(catalogIDs.contains), "The catalog contains every current frontier model")
@@ -295,11 +296,11 @@ check(enabledExplanationModelOptions(customNeon).map(\.title) == ["My Neon *"], 
 let retiredModels = [
  "anthropic:claude-opus-4-1", "grok:grok-3-mini",
  "deepseek:deepseek-chat", "deepseek:deepseek-reasoner",
- "gemini:gemini-2.5-pro", "gemini:gemini-2.5-flash"
+ "gemini:gemini-4-argon", "gemini:gemini-2.5-pro", "gemini:gemini-2.5-flash"
 ]
 check(retiredModels.allSatisfy { !catalogIDs.contains($0) }, "The catalog omits retired or restricted provider models")
 check(defaultPreferredTextModelIDs == [
- "gpt-6.2-sol", "anthropic:claude-sonnet-5-5", "gemini:gemini-4-hydrogen",
+ "gpt-6.2-sol", "anthropic:claude-sonnet-5-6", "gemini:gemini-helium",
  "grok:grok-4.7", "deepseek:deepseek-flash", apple
 ], "Fresh defaults use one current balanced model per provider")
 // Removed Gemini choices stay with their provider; supported and custom IDs stay intact.
@@ -309,21 +310,22 @@ for id in catalogIDs + ["custom", "custom-model", "gemini:user-preview", ""] {
  check(replacementTextModelID(id) == id, "Supported and user-defined model choices survive updates")
 }
 // Loading an existing installation migrates every selection and merges aliases.
+let argon = "gemini:gemini-4-argon", carbon = "gemini:gemini-4-carbon"
 let oldPro = "gemini:gemini-2.5-pro", newPro = "gemini:gemini-3.8-flash"
 let oldFlash = "gemini:gemini-2.5-flash", newFlash = "gemini:gemini-3.5-flash-lite"
 preferencesStore.values = [
- PreferenceKey.preferredTextModels: encodeTextModelList([oldPro, "custom", newPro, oldFlash, newFlash, "gemini:user-preview"]),
+ PreferenceKey.preferredTextModels: encodeTextModelList([oldPro, "custom", newPro, oldFlash, newFlash, argon, carbon, "gemini:user-preview"]),
  PreferenceKey.explanationModel: oldPro,
  PreferenceKey.modeTextModels: ["explain": oldPro, "translate": oldFlash, "rewrite": "gpt-6-sol"],
  PreferenceKey.modeThinking: ["explain": "high"],
- PreferenceKey.launcherExplanationModel: oldFlash
+ PreferenceKey.launcherExplanationModel: argon
 ]
 let migrated = loadPersistedAppPreferences()
-check(migrated.preferredTextModels == [newPro, "custom", newFlash, "gemini:user-preview"], "Loaded shortlist migrates and deduplicates without reordering")
+check(migrated.preferredTextModels == [newPro, "custom", newFlash, carbon, "gemini:user-preview"], "Loaded shortlist migrates and deduplicates without reordering")
 check(migrated.explanationModel == newPro, "Loaded default model migrates")
 check(migrated.modeTextModels == ["explain": newPro, "translate": newFlash, "rewrite": "gpt-6-sol"], "Loaded per-mode choices migrate without replacing supported models")
 check(migrated.modeThinking == ["explain": "high"], "Model migration preserves thinking choices")
-check(loadLauncherPreferences().explanationModel == newFlash, "The remembered launcher choice migrates")
+check(loadLauncherPreferences().explanationModel == carbon, "The remembered launcher choice migrates")
 check(preferencesStore.string(forKey: PreferenceKey.explanationModel) == oldPro, "Loading preferences does not rewrite the saved domain")
 // An untouched installation still starts with Apple and the current shortlist.
 preferencesStore.values = [:]

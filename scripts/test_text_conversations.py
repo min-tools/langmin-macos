@@ -338,13 +338,14 @@ for label in ["DeepSeek", "Grok", "Custom endpoint"] {
 // Exercise actual Responses and Messages bodies for each task, endpoint and
 // research setting. Models without the supported effort control remain unchanged.
 let openAILatencyModels: [(String, Bool)] = [
- ("gpt-6.2-astra", true), ("gpt-6.2-sol", true),
+ ("gpt-6.3-astra", true), ("gpt-6.2-astra", true), ("gpt-6.2-sol", true),
  ("gpt-6-astra", true), ("gpt-6.1-sol", true), ("gpt-6.1-terra", true), ("gpt-6-sol", true), ("gpt-6-luna", true),
  ("gpt-5.6-sol", true), ("gpt-5.6-terra", true), ("gpt-5.6-luna", true), ("gpt-5.5", true),
  ("gpt-5.4", false), ("gpt-5.4-mini", false), ("gpt-5.4-nano", false),
  ("gpt-4.1", false), ("gpt-4.1-mini", false), ("custom-model", false)
 ]
 let claudeLatencyModels: [(String, Bool)] = [
+ ("claude-opus-5-6", true), ("claude-sonnet-5-6", true),
  ("claude-fable-5-2", true), ("claude-sonnet-5-5", true), ("claude-haiku-5-5", true),
  ("claude-fable-5-1", true), ("claude-fable-5", true),
  ("claude-opus-5-5", true), ("claude-sonnet-5", true),
@@ -359,7 +360,7 @@ for customEndpoint in [false, true] {
     let payload = try body(startOpenAITextRequest(apiKey: "fixture", model: model, prompt: prompt, emptyMessage: "empty", research: research, completion: complete))
     let automatic = prompt.thinking == nil || prompt.thinking == .automatic
     let requested: String? = automatic ? (automaticLow ? "low" : nil)
-        : prompt.thinking == .off && ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol"].contains(model) ? "low" : prompt.thinking?.apiEffort
+        : prompt.thinking == .off && ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol"].contains(model) ? "low" : prompt.thinking?.apiEffort
     let expected: [String: String]? = supportsEffort && !customEndpoint ? requested.map { ["effort": $0] } : nil
     check((payload["reasoning"] as? [String: String]) == expected, "\(name): Responses effort is scoped to supported models, tasks and endpoints")
     check(payload["instructions"] as? String == promptApplyingCustomInstructions(prompt).instructions, "\(name): Responses effort preserves task and custom instructions")
@@ -385,21 +386,24 @@ for customEndpoint in [false, true] {
   }
  }
 }
-// Gemini 4 uses documented thinking levels and enough room for thought tokens.
+// Check thinking levels and non-streaming output limits for each Gemini model.
 for customEndpoint in [false, true] {
  fixturePreferences.geminiEndpointOverride = customEndpoint ? "https://custom.test/models" : ""
- for model in ["gemini-4-carbon", "gemini-4-neon", "gemini-4-argon", "gemini-4-hydrogen", "gemini-3.8-flash", "custom-model"] {
+ for (model, nativeBudget) in [
+  ("gemini-4-carbon", 32_768), ("gemini-4-neon", 65_536), ("gemini-helium", 65_536),
+  ("gemini-4-hydrogen", 65_536), ("gemini-3.8-flash", 8192), ("custom-model", 8192)
+ ] {
   for research in [false, true] {
    for (name, prompt, automaticLow) in latencyCases {
     let payload = try body(startGeminiTextRequest(apiKey: "fixture", model: model, prompt: prompt, emptyMessage: "empty", research: research, completion: complete))
     let config = payload["generationConfig"] as! [String: Any]
-    let supported = model.hasPrefix("gemini-4-") && !customEndpoint
+    let supported = (model.hasPrefix("gemini-4-") || model == "gemini-helium") && !customEndpoint
     let automatic = prompt.thinking == nil || prompt.thinking == .automatic
     let requested = automatic ? (automaticLow ? "low" : nil) : (prompt.thinking == .off ? "low" : prompt.thinking?.apiEffort)
     let expected = supported ? requested.map { ["thinkingLevel": $0] } : nil
     check(config["thinkingConfig"] as? [String: String] == expected, "\(name): Gemini sends supported effort only to its native endpoint")
-    let budget = supported ? (["gemini-4-hydrogen", "gemini-4-neon"].contains(model) ? 65_536 : 32_768) : 8192
-    check(config["maxOutputTokens"] as? Int == budget, "Gemini output limits match synchronous model caps")
+    let budget = customEndpoint ? 8192 : nativeBudget
+    check(config["maxOutputTokens"] as? Int == budget, "\(model): Gemini output limit matches the synchronous cap")
     check((payload["tools"] != nil) == research, "Gemini preserves research opt-in")
     check((payload["contents"] as? [[String: Any]])?.count == prompt.messages.count, "Gemini preserves conversation history")
    }
@@ -408,16 +412,19 @@ for customEndpoint in [false, true] {
 }
 fixturePreferences = AppPreferences()
 let capabilities: [(TextModelProvider, String, [String])] = [
+ (.openAI, "gpt-6.3-astra", ["automatic", "low", "medium", "high"]),
  (.openAI, "gpt-6.2-astra", ["automatic", "low", "medium", "high"]),
  (.openAI, "gpt-6.2-sol", ["automatic", "low", "medium", "high"]),
  (.openAI, "gpt-6.1-sol", ["automatic", "low", "medium", "high"]),
  (.openAI, "gpt-6.1-terra", ["automatic", "off", "low", "medium", "high"]),
  (.anthropic, "claude-fable-5-2", ["automatic", "low", "medium", "high"]),
+ (.anthropic, "claude-opus-5-6", ["automatic", "low", "medium", "high"]),
+ (.anthropic, "claude-sonnet-5-6", ["automatic", "low", "medium", "high"]),
  (.anthropic, "claude-sonnet-5-5", ["automatic", "low", "medium", "high"]),
  (.anthropic, "claude-haiku-5-5", ["automatic", "low", "medium", "high"]),
  (.gemini, "gemini-4-carbon", ["automatic", "low", "medium", "high"]),
  (.gemini, "gemini-4-neon", ["automatic", "low", "medium", "high"]),
- (.gemini, "gemini-4-argon", ["automatic", "low", "medium", "high"]),
+ (.gemini, "gemini-helium", ["automatic", "low", "medium", "high"]),
  (.gemini, "gemini-4-hydrogen", ["automatic", "low", "medium", "high"]),
  (.openAI, "gpt-6-astra", ["automatic", "low", "medium", "high"]),
  (.openAI, "gpt-6-sol", ["automatic", "off", "low", "medium", "high"]),
